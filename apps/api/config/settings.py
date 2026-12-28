@@ -23,10 +23,12 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "corsheaders",
+    "channels",
     "rest_framework",
     "rest_framework_simplejwt.token_blacklist",
     "accounts",
     "catalog",
+    "matches",
 ]
 
 MIDDLEWARE = [
@@ -130,3 +132,10 @@ SIMPLE_JWT = {
 SPOTIFY_CLIENT_ID = os.environ.get("SPOTIFY_CLIENT_ID", "")
 SPOTIFY_CLIENT_SECRET = os.environ.get("SPOTIFY_CLIENT_SECRET", "")
 YOUTUBE_API_KEY = os.environ.get("YOUTUBE_API_KEY", "")
+
+# Django Channels (em memória por defeito; usar channels_redis com REDIS_URL em produção)
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels.layers.InMemoryChannelLayer",
+    }
+}
