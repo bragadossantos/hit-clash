@@ -34,6 +34,44 @@ Toda a documentação do projeto encontra-se na pasta [`docs/`](docs/README.md):
 | [`docs/10-questoes-em-aberto.md`](docs/10-questoes-em-aberto.md) | Decisões que ainda faltam |
 | [`docs/skills/SKILL.md`](docs/skills/SKILL.md) | Skill para agentes que trabalhem no projeto |
 
+## Estrutura do monorepo (Fase 0)
+
+```text
+hit-clash/
+├─ apps/
+│  ├─ web/                 # PWA React + TypeScript + Vite
+│  └─ api/                 # Backend Django (a iniciar na Fase 1)
+├─ packages/
+│  ├─ engine/              # Motor de regras puro (TypeScript) + testes Vitest
+│  ├─ shared-types/        # Tipos e contratos partilhados
+│  └─ design-tokens/       # Variáveis CSS e constantes TypeScript
+├─ ingestion/              # Jobs de ingestão de dados (Fase 1+)
+├─ docs/                   # Documentação do projeto
+└─ docker-compose.yml      # PostgreSQL 16 + Redis 7
+```
+
+## Como executar localmente
+
+```bash
+# Instalar dependências do monorepo
+npm install
+
+# Compilar todos os pacotes e a PWA
+npm run build
+
+# Verificar tipos (TypeScript)
+npm run typecheck
+
+# Executar testes unitários do motor de regras
+npm test
+
+# Arrancar a PWA em desenvolvimento
+npm run dev
+
+# Subir PostgreSQL e Redis com Docker
+docker compose up -d
+```
+
 ## Roadmap resumido
 
 1. **Fase 0 — Fundação**: monorepo, Docker Compose, CI, motor de regras e design tokens.

@@ -1,0 +1,20 @@
+{
+  "name": "hit-clash",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Hit Clash — Jogo de cartas online sobre música",
+  "workspaces": [
+    "apps/web",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=@hit-clash/web",
+    "build:packages": "npm run build --workspace=@hit-clash/shared-types && npm run build --workspace=@hit-clash/design-tokens && npm run build --workspace=@hit-clash/engine",
+    "build": "npm run build:packages && npm run build --workspace=@hit-clash/web",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run build --workspace=@hit-clash/shared-types && npm run build --workspace=@hit-clash/design-tokens && npm run typecheck --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Hit Clash",
+  "short_name": "Hit Clash",
+  "description": "Jogo de cartas online sobre música.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B0B0F",
+  "theme_color": "#1ED760",
+  "lang": "pt-PT",
+  "icons": []
+}
