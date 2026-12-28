@@ -72,6 +72,14 @@ npm run dev
 docker compose up -d
 ```
 
+## Fluxo Git e contribuição
+
+- `main`: branch de **release** (apenas via PR).
+- `develop`: branch de **desenvolvimento e integração**.
+- Cada tarefa/PR é feita numa branch própria (`feat/`, `fix/`, `docs/`, `chore/`, etc.).
+
+Consulte todas as regras em [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
 ## Roadmap resumido
 
 1. **Fase 0 — Fundação**: monorepo, Docker Compose, CI, motor de regras e design tokens.
