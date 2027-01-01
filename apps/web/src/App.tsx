@@ -1,70 +1,216 @@
-import type { Card } from '@hit-clash/shared-types';
-import { Badge } from './components/Badge';
+import { useState } from 'react';
+import {
+  applyAttack,
+  getCurrentAttackerId,
+  handleTimeout,
+  playCard,
+  resolveRound,
+  startMatch,
+} from '@hit-clash/engine';
+import {
+  EngineError,
+  type Card,
+  type CategoryId,
+  type MatchState,
+  type RoundResult,
+} from '@hit-clash/shared-types';
 import { Button } from './components/Button';
-import { EntityCard } from './components/EntityCard';
+import { HandSelectionScreen } from './components/HandSelectionScreen';
+import { LobbyScreen } from './components/LobbyScreen';
+import { MatchScreen } from './components/MatchScreen';
+import { ResultScreen } from './components/ResultScreen';
+import { DEMO_LOCAL_CARDS } from './data/demoCatalog';
 
-/**
- * Cartas apenas de demonstração visual dos componentes base da Fase 0.
- * Não representam dados reais de catálogo (esses virão da ingestão na Fase 1).
- */
-const SHOWCASE_CARDS: Card[] = [
-  {
-    id: 'demo-artist',
-    name: 'Carta de Exemplo (Artista)',
-    type: 'artist',
-    subtitle: 'Pré-visualização de moldura',
-    stats: { streaming: 88, charts: 76, awards: 64 },
-  },
-  {
-    id: 'demo-album',
-    name: 'Carta de Exemplo (Álbum)',
-    type: 'album',
-    subtitle: 'Pré-visualização de moldura',
-    stats: { streaming: 74, video: 69, awards: 82 },
-  },
-  {
-    id: 'demo-track',
-    name: 'Carta de Exemplo (Música)',
-    type: 'track',
-    subtitle: 'Pré-visualização de moldura',
-    stats: { streaming: 91, video: 85, dj_radio: 71 },
-  },
-];
+type Screen = 'lobby' | 'hand_p1' | 'hand_p2' | 'match' | 'result';
+
+function generateLocalRoomCode(): string {
+  return Math.random().toString(36).slice(2, 8).toUpperCase();
+}
 
 export function App() {
+  const [screen, setScreen] = useState<Screen>('lobby');
+  const [roomCode, setRoomCode] = useState<string>(() => generateLocalRoomCode());
+  const [p1Name, setP1Name] = useState('Jogador 1');
+  const [p2Name, setP2Name] = useState('Jogador 2');
+  const [p1Hand, setP1Hand] = useState<Card[]>([]);
+  const [p2Hand, setP2Hand] = useState<Card[]>([]);
+  const [match, setMatch] = useState<MatchState | null>(null);
+  const [lastRoundResult, setLastRoundResult] = useState<RoundResult | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  function launchMatch(hand1: Card[], hand2: Card[]) {
+    const output = startMatch({
+      id: `local-${roomCode}`,
+      mode: 'x1',
+      snapshotVersion: 'demo-local-v1',
+      players: [
+        { id: 'p1', displayName: p1Name, hand: hand1 },
+        { id: 'p2', displayName: p2Name, hand: hand2 },
+      ],
+    });
+    setMatch(output.state);
+    setLastRoundResult(null);
+    setErrorMessage(null);
+    setScreen('match');
+  }
+
+  function maybeResolveRound(nextState: MatchState) {
+    const eligibleIds =
+      nextState.phase === 'extra_round' && nextState.pendingTiePlayerIds.length > 0
+        ? nextState.pendingTiePlayerIds
+        : nextState.players.filter((p) => !p.eliminated).map((p) => p.id);
+
+    const allPlayed = eligibleIds.every((id) => Boolean(nextState.currentPlays[id]));
+    if (!allPlayed) {
+      setMatch(nextState);
+      return;
+    }
+
+    const resolved = resolveRound(nextState);
+    setMatch(resolved.state);
+    const roundEvent = resolved.events.find((e) => e.type === 'ROUND_RESOLVED');
+    if (roundEvent && roundEvent.type === 'ROUND_RESOLVED') {
+      setLastRoundResult(roundEvent.result);
+    }
+    const extraEvent = resolved.events.find((e) => e.type === 'EXTRA_ROUND_REQUIRED');
+    if (extraEvent) {
+      setErrorMessage('Empate no atributo principal e secundário! Joguem uma nova carta.');
+    }
+  }
+
+  function runSafe(fn: () => void) {
+    try {
+      setErrorMessage(null);
+      fn();
+    } catch (err) {
+      if (err instanceof EngineError) {
+        setErrorMessage(err.message);
+      } else {
+        setErrorMessage('Ocorreu um erro inesperado no motor de regras.');
+      }
+    }
+  }
+
+  function handleStartSetup(name1: string, name2: string) {
+    setP1Name(name1);
+    setP2Name(name2);
+    setScreen('hand_p1');
+  }
+
+  function handleConfirmP1Hand(cards: Card[]) {
+    setP1Hand(cards);
+    setScreen('hand_p2');
+  }
+
+  function handleConfirmP2Hand(cards: Card[]) {
+    setP2Hand(cards);
+    runSafe(() => launchMatch(p1Hand, cards));
+  }
+
+  function handleChooseCategory(category: CategoryId) {
+    if (!match) return;
+    runSafe(() => {
+      const attackerId = getCurrentAttackerId(match);
+      const out = applyAttack(match, attackerId, category);
+      setMatch(out.state);
+    });
+  }
+
+  function handlePlayCard(playerId: string, cardId: string) {
+    if (!match) return;
+    runSafe(() => {
+      const out = playCard(match, playerId, cardId);
+      maybeResolveRound(out.state);
+    });
+  }
+
+  function handleTimeoutAction(playerId: string) {
+    if (!match) return;
+    runSafe(() => {
+      const out = handleTimeout(match, playerId);
+      if (out.state.phase === 'waiting_cards' && match.phase === 'waiting_attack') {
+        setMatch(out.state);
+      } else {
+        maybeResolveRound(out.state);
+      }
+    });
+  }
+
+  function handleRematch() {
+    runSafe(() => launchMatch(p1Hand, p2Hand));
+  }
+
+  function handleNewLobby() {
+    setRoomCode(generateLocalRoomCode());
+    setP1Hand([]);
+    setP2Hand([]);
+    setMatch(null);
+    setLastRoundResult(null);
+    setErrorMessage(null);
+    setScreen('lobby');
+  }
+
   return (
     <main className="app-shell">
-      <header className="hero">
-        <span className="hero-eyebrow">Fase 0 — Fundação</span>
-        <h1 className="hero-title">Hit Clash</h1>
-        <p className="hero-subtitle">
-          Monorepo, design tokens e componentes base prontos para a construção do jogo de cartas
-          sobre música.
-        </p>
-
-        <div className="actions-row" aria-label="Exemplos de botões e estados">
-          <Button variant="primary">Criar sala</Button>
-          <Button variant="secondary">Entrar com código</Button>
-          <Badge tone="win" label="Vitória" />
-          <Badge tone="loss" label="Derrota" />
-          <Badge tone="gold" label="Nível Ouro" />
+      <header className="top-bar">
+        <div className="brand">
+          <span className="brand-mark" aria-hidden="true">
+            ◆
+          </span>
+          <h1 className="brand-title">Hit Clash</h1>
         </div>
+        {screen !== 'lobby' ? (
+          <Button variant="secondary" onClick={handleNewLobby}>
+            Nova sala
+          </Button>
+        ) : null}
       </header>
 
-      <section className="section" aria-labelledby="showcase-heading">
-        <h2 id="showcase-heading" className="section-title">
-          Componentes base de carta
-        </h2>
-        <p className="section-note">
-          Valores abaixo são apenas placeholders visuais para validar molduras, contraste e
-          espaçamento antes da Fase 1.
-        </p>
-        <div className="cards-grid">
-          {SHOWCASE_CARDS.map((card) => (
-            <EntityCard key={card.id} card={card} />
-          ))}
-        </div>
-      </section>
+      {screen === 'lobby' ? (
+        <LobbyScreen
+          roomCode={roomCode}
+          defaultPlayer1Name={p1Name}
+          defaultPlayer2Name={p2Name}
+          onStartSetup={handleStartSetup}
+        />
+      ) : null}
+
+      {screen === 'hand_p1' ? (
+        <HandSelectionScreen
+          playerName={p1Name}
+          playerStepLabel="Preparação 1/2"
+          availableCards={DEMO_LOCAL_CARDS}
+          onConfirm={handleConfirmP1Hand}
+          onBack={() => setScreen('lobby')}
+        />
+      ) : null}
+
+      {screen === 'hand_p2' ? (
+        <HandSelectionScreen
+          playerName={p2Name}
+          playerStepLabel="Preparação 2/2"
+          availableCards={DEMO_LOCAL_CARDS}
+          onConfirm={handleConfirmP2Hand}
+          onBack={() => setScreen('hand_p1')}
+        />
+      ) : null}
+
+      {screen === 'match' && match ? (
+        <MatchScreen
+          match={match}
+          lastRoundResult={lastRoundResult}
+          errorMessage={errorMessage}
+          onChooseCategory={handleChooseCategory}
+          onPlayCard={handlePlayCard}
+          onTimeout={handleTimeoutAction}
+          onDismissRoundSummary={() => setLastRoundResult(null)}
+          onViewResults={() => setScreen('result')}
+        />
+      ) : null}
+
+      {screen === 'result' && match ? (
+        <ResultScreen match={match} onRematch={handleRematch} onNewLobby={handleNewLobby} />
+      ) : null}
     </main>
   );
 }

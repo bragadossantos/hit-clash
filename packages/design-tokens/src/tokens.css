@@ -1,21 +1,32 @@
-/* Hit Clash — Design Tokens (ver docs/08-perfis-acessos-e-identidade-visual.md) */
+/* Hit Clash — Design Tokens (docs/08 + emilkowalski/skills: emil-design-eng, mobile-native, apple-design) */
 
 :root {
+  color-scheme: dark;
+
   /* Cores base */
   --bg-base: #0b0b0f;
   --bg-surface: #17171f;
   --bg-surface-elevated: #21212c;
-  --border-subtle: rgba(255, 255, 255, 0.1);
+  --bg-glass: rgba(11, 11, 15, 0.72);
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --shadow-hairline: 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-card: 0 10px 30px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-card-active: 0 18px 42px -14px rgba(30, 215, 96, 0.35), 0 0 0 2px #1ed760;
 
   /* Texto */
   --text-primary: #ffffff;
   --text-secondary: #b3b3c0;
+  --text-muted: #8a8a99;
 
   /* Destaques e estados */
   --accent: #1ed760;
   --accent-hover: #25e86a;
+  --accent-soft: rgba(30, 215, 96, 0.14);
   --accent-red: #ff3b5c;
+  --accent-red-soft: rgba(255, 59, 92, 0.14);
   --accent-gold: #f5c542;
+  --accent-gold-soft: rgba(245, 197, 66, 0.14);
 
   /* Molduras por tipo de carta */
   --card-frame-artist: #1ed760;
@@ -48,22 +59,29 @@
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
   --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
   --radius-full: 9999px;
 
   /* Acessibilidade — alvo de toque mínimo */
   --touch-target-min: 44px;
 
-  /* Movimento */
-  --duration-fast: 200ms;
-  --duration-normal: 250ms;
+  /* Curvas e durações (emil-design-eng: nunca ease-in em UI, nunca transition: all) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-standard: var(--ease-out);
+
+  --duration-press: 140ms;
+  --duration-fast: 180ms;
+  --duration-normal: 240ms;
   --duration-reveal: 300ms;
-  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --duration-fast: 0ms;
-    --duration-normal: 0ms;
-    --duration-reveal: 0ms;
+    --duration-press: 0ms;
+    --duration-fast: 120ms;
+    --duration-normal: 150ms;
+    --duration-reveal: 180ms;
   }
 }

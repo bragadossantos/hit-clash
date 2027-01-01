@@ -6,9 +6,12 @@ export const colors = {
   bgBase: '#0B0B0F',
   bgSurface: '#17171F',
   bgSurfaceElevated: '#21212C',
-  borderSubtle: 'rgba(255, 255, 255, 0.1)',
+  bgGlass: 'rgba(11, 11, 15, 0.72)',
+  borderSubtle: 'rgba(255, 255, 255, 0.09)',
+  borderStrong: 'rgba(255, 255, 255, 0.16)',
   textPrimary: '#FFFFFF',
   textSecondary: '#B3B3C0',
+  textMuted: '#8A8A99',
   accent: '#1ED760',
   accentHover: '#25E86A',
   accentRed: '#FF3B5C',
@@ -46,14 +49,19 @@ export const radii = {
   sm: '0.5rem',
   md: '0.75rem',
   lg: '1rem',
+  xl: '1.25rem',
   full: '9999px',
 } as const;
 
 export const motion = {
-  durationFastMs: 200,
-  durationNormalMs: 250,
+  durationPressMs: 140,
+  durationFastMs: 180,
+  durationNormalMs: 240,
   durationRevealMs: 300,
-  easeStandard: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+  easeOut: 'cubic-bezier(0.23, 1, 0.32, 1)',
+  easeInOut: 'cubic-bezier(0.77, 0, 0.175, 1)',
+  easeDrawer: 'cubic-bezier(0.32, 0.72, 0, 1)',
+  easeStandard: 'cubic-bezier(0.23, 1, 0.32, 1)',
 } as const;
 
 export const accessibility = {
