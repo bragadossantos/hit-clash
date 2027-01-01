@@ -79,7 +79,7 @@ export function HandSelectionScreen({
       </div>
 
       <div className="cards-grid">
-        {availableCards.map((card) => {
+        {availableCards.map((card, index) => {
           const selected = selectedIds.includes(card.id);
           const disabled = !selected && selectedIds.length >= HAND_SIZE;
           return (
@@ -88,6 +88,7 @@ export function HandSelectionScreen({
               card={card}
               selected={selected}
               disabled={disabled}
+              staggerIndex={index}
               categories={['streaming', 'charts', 'video', 'awards']}
               onSelect={toggleCard}
             />
