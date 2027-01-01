@@ -117,27 +117,42 @@ export function MatchScreen({
             )}
           </div>
 
-          <div className="cards-grid">
-            {lastRoundResult.plays.map((play) => {
+          <div className="duel-stage">
+            {lastRoundResult.plays.map((play, idx) => {
               const player = match.players.find((p) => p.id === play.playerId);
               const card = findCardById(play.playerId, play.cardId);
               const isWinner = lastRoundResult.winnerId === play.playerId;
               return (
-                <div key={play.playerId} className="played-card-wrap">
-                  <div className="played-card-meta">
-                    <strong>{player?.displayName}</strong>
-                    <Badge
-                      tone={isWinner ? 'win' : lastRoundResult.winnerId ? 'loss' : 'gold'}
-                      label={isWinner ? 'Vitória (+1)' : lastRoundResult.winnerId ? 'Derrota' : 'Empate'}
-                    />
-                  </div>
-                  {card ? (
-                    <EntityCard
-                      card={card}
-                      highlightCategory={lastRoundResult.category}
-                      categories={[lastRoundResult.category, 'streaming', 'charts', 'video']}
-                    />
+                <div key={play.playerId} className="duel-slot">
+                  {idx === 1 ? (
+                    <div className="duel-vs" aria-hidden="true">
+                      VS
+                    </div>
                   ) : null}
+                  <div className="played-card-wrap">
+                    <div className="played-card-meta">
+                      <strong>{player?.displayName}</strong>
+                      <Badge
+                        tone={isWinner ? 'win' : lastRoundResult.winnerId ? 'loss' : 'gold'}
+                        label={
+                          isWinner
+                            ? 'Vitória (+1)'
+                            : lastRoundResult.winnerId
+                              ? 'Derrota'
+                              : 'Empate'
+                        }
+                      />
+                    </div>
+                    {card ? (
+                      <EntityCard
+                        card={card}
+                        winner={isWinner}
+                        staggerIndex={idx}
+                        highlightCategory={lastRoundResult.category}
+                        categories={[lastRoundResult.category, 'streaming', 'charts', 'video']}
+                      />
+                    ) : null}
+                  </div>
                 </div>
               );
             })}
@@ -199,10 +214,11 @@ export function MatchScreen({
           </div>
 
           <div className="cards-grid">
-            {getUnusedCards(activeCardPlayer).map((card) => (
+            {getUnusedCards(activeCardPlayer).map((card, index) => (
               <EntityCard
                 key={card.id}
                 card={card}
+                staggerIndex={index}
                 highlightCategory={match.currentCategory}
                 onSelect={(chosen) => onPlayCard(activeCardPlayer.id, chosen.id)}
               />
